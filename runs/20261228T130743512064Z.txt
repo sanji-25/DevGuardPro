@@ -1,0 +1,68 @@
+namespace devguard
+
+fn shipping(total: u64) -> u64 {
+    if total > 500 { 0 } else { 40 }
+}
+
+fn discount(total: u64) -> u64 {
+    if total >= 1000 { total / 10 } else { 0 }
+}
+
+fn points(total: u64) -> u64 {
+    total / 100
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("DevGuard Pro | Run python3 guard.py test for a report.\n")?
+}
+
+test "free_shipping" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(2000) + 500
+    assert shipping(total) == 0
+}
+
+test "discount_limit" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(5000)
+    assert discount(total) <= total / 10
+}
+
+test "points_step" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(5000)
+    assert points(total + 100) == points(total) + 1
+}
+
+test "shipping_0" { assert shipping(0) == 40 }
+
+test "shipping_1" { assert shipping(1) == 40 }
+
+test "shipping_499" { assert shipping(499) == 40 }
+
+test "shipping_500" { assert shipping(500) == 0 }
+
+test "shipping_501" { assert shipping(501) == 0 }
+
+test "shipping_5000" { assert shipping(5000) == 0 }
+
+test "discount_0" { assert discount(0) == 0 }
+
+test "discount_1" { assert discount(1) == 0 }
+
+test "discount_999" { assert discount(999) == 0 }
+
+test "discount_1000" { assert discount(1000) == 100 }
+
+test "discount_1001" { assert discount(1001) == 100 }
+
+test "discount_5000" { assert discount(5000) == 500 }
+
+test "points_0" { assert points(0) == 0 }
+
+test "points_1" { assert points(1) == 0 }
+
+test "points_99" { assert points(99) == 0 }
+
+test "points_100" { assert points(100) == 1 }
+
+test "points_101" { assert points(101) == 1 }
+
+test "points_5000" { assert points(5000) == 50 }

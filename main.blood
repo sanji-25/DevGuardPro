@@ -1,0 +1,32 @@
+namespace devguard
+
+fn shipping(total: u64) -> u64 {
+    if total >= 500 { 0 } else { 40 }
+}
+
+fn discount(total: u64) -> u64 {
+    if total >= 1000 { total / 10 } else { 0 }
+}
+
+fn points(total: u64) -> u64 {
+    total / 100
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("DevGuard Pro | Run python3 guard.py test for a report.\n")?
+}
+
+test "free_shipping" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(2000) + 500
+    assert shipping(total) == 0
+}
+
+test "discount_limit" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(5000)
+    assert discount(total) <= total / 10
+}
+
+test "points_step" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(5000)
+    assert points(total + 100) == points(total) + 1
+}

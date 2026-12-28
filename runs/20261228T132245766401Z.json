@@ -1,0 +1,347 @@
+{
+  "mode": "api",
+  "name": "Storefront API",
+  "suiteId": "6e4bb58dc7bcde4588b1d1ac854ba0a3e0875d0b5137460a91ba9fda0af69681",
+  "partial": false,
+  "engine": "Blood VM",
+  "target": "Local HTTP",
+  "sample": true,
+  "variant": "v2",
+  "items": [
+    {
+      "name": "Service health",
+      "path": "/health",
+      "method": "GET",
+      "status": 200,
+      "ms": 1.416,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "1.416 ms",
+          "ok": true
+        },
+        {
+          "label": "status",
+          "expected": "= \"ok\"",
+          "actual": "\"ok\"",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Product catalogue",
+      "path": "/products",
+      "method": "GET",
+      "status": 200,
+      "ms": 0.697,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.697 ms",
+          "ok": true
+        },
+        {
+          "label": "items",
+          "expected": "Type array",
+          "actual": "array",
+          "ok": true
+        },
+        {
+          "label": "items.0.name",
+          "expected": "Type string",
+          "actual": "string",
+          "ok": true
+        },
+        {
+          "label": "count",
+          "expected": "\u2265 1",
+          "actual": "2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Product details",
+      "path": "/products/101",
+      "method": "GET",
+      "status": 200,
+      "ms": 0.678,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.678 ms",
+          "ok": true
+        },
+        {
+          "label": "id",
+          "expected": "= 101",
+          "actual": "101",
+          "ok": true
+        },
+        {
+          "label": "available",
+          "expected": "= true",
+          "actual": "true",
+          "ok": true
+        },
+        {
+          "label": "price",
+          "expected": "\u2264 500",
+          "actual": "500",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Missing product",
+      "path": "/products/999",
+      "method": "GET",
+      "status": 404,
+      "ms": 0.792,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "404",
+          "actual": "404",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.792 ms",
+          "ok": true
+        },
+        {
+          "label": "error",
+          "expected": "Present",
+          "actual": "Present",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Standard delivery",
+      "path": "/shipping?subtotal=499",
+      "method": "GET",
+      "status": 200,
+      "ms": 1.793,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "1.793 ms",
+          "ok": true
+        },
+        {
+          "label": "shipping",
+          "expected": "= 40",
+          "actual": "40",
+          "ok": true
+        },
+        {
+          "label": "total",
+          "expected": "= 539",
+          "actual": "539",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Free shipping threshold",
+      "path": "/shipping?subtotal=500",
+      "method": "GET",
+      "status": 200,
+      "ms": 0.802,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.802 ms",
+          "ok": true
+        },
+        {
+          "label": "shipping",
+          "expected": "= 0",
+          "actual": "0",
+          "ok": true
+        },
+        {
+          "label": "total",
+          "expected": "= 500",
+          "actual": "500",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Above the threshold",
+      "path": "/shipping?subtotal=501",
+      "method": "GET",
+      "status": 200,
+      "ms": 0.467,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.467 ms",
+          "ok": true
+        },
+        {
+          "label": "shipping",
+          "expected": "= 0",
+          "actual": "0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Invalid subtotal",
+      "path": "/shipping?subtotal=\u2026",
+      "method": "GET",
+      "status": 400,
+      "ms": 1.103,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "400",
+          "actual": "400",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "1.103 ms",
+          "ok": true
+        },
+        {
+          "label": "error",
+          "expected": "Contains \"subtotal\"",
+          "actual": "Found",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Checkout discount",
+      "path": "/checkout/preview",
+      "method": "POST",
+      "status": 200,
+      "ms": 0.785,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "200",
+          "actual": "200",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.785 ms",
+          "ok": true
+        },
+        {
+          "label": "discount",
+          "expected": "= 100",
+          "actual": "100",
+          "ok": true
+        },
+        {
+          "label": "total",
+          "expected": "= 900",
+          "actual": "900",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Empty cart",
+      "path": "/checkout/preview",
+      "method": "POST",
+      "status": 422,
+      "ms": 0.492,
+      "ok": true,
+      "detail": "",
+      "checks": [
+        {
+          "label": "HTTP status",
+          "expected": "422",
+          "actual": "422",
+          "ok": true
+        },
+        {
+          "label": "Response time",
+          "expected": "\u2264 1500 ms",
+          "actual": "0.492 ms",
+          "ok": true
+        },
+        {
+          "label": "error",
+          "expected": "Type string",
+          "actual": "string",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "passed": 10,
+  "failed": 0,
+  "time": "20261228T132245766401Z"
+}

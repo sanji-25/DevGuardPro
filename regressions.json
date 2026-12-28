@@ -1,0 +1,3 @@
+{
+  "shipping_500": "assert shipping(500) == 0"
+}

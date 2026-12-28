@@ -1,0 +1,188 @@
+{
+  "name": "Storefront API",
+  "baseUrl": "http://127.0.0.1:8765",
+  "tests": [
+    {
+      "name": "Service health",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Product catalogue",
+      "method": "GET",
+      "path": "/products",
+      "status": 200,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "items",
+          "op": "type",
+          "value": "array"
+        },
+        {
+          "path": "items.0.name",
+          "op": "type",
+          "value": "string"
+        },
+        {
+          "path": "count",
+          "op": "gte",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Product details",
+      "method": "GET",
+      "path": "/products/101",
+      "status": 200,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "id",
+          "op": "eq",
+          "value": 101
+        },
+        {
+          "path": "available",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "price",
+          "op": "lte",
+          "value": 500
+        }
+      ]
+    },
+    {
+      "name": "Missing product",
+      "method": "GET",
+      "path": "/products/999",
+      "status": 404,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "error",
+          "op": "exists"
+        }
+      ]
+    },
+    {
+      "name": "Standard delivery",
+      "method": "GET",
+      "path": "/shipping?subtotal=499",
+      "status": 200,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "shipping",
+          "op": "eq",
+          "value": 40
+        },
+        {
+          "path": "total",
+          "op": "eq",
+          "value": 539
+        }
+      ]
+    },
+    {
+      "name": "Free shipping threshold",
+      "method": "GET",
+      "path": "/shipping?subtotal=500",
+      "status": 200,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "shipping",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "total",
+          "op": "eq",
+          "value": 500
+        }
+      ]
+    },
+    {
+      "name": "Above the threshold",
+      "method": "GET",
+      "path": "/shipping?subtotal=501",
+      "status": 200,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "shipping",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "Invalid subtotal",
+      "method": "GET",
+      "path": "/shipping?subtotal=-1",
+      "status": 400,
+      "limitMs": 1500,
+      "checks": [
+        {
+          "path": "error",
+          "op": "contains",
+          "value": "subtotal"
+        }
+      ]
+    },
+    {
+      "name": "Checkout discount",
+      "method": "POST",
+      "path": "/checkout/preview",
+      "status": 200,
+      "limitMs": 1500,
+      "body": {
+        "productId": 101,
+        "quantity": 2
+      },
+      "checks": [
+        {
+          "path": "discount",
+          "op": "eq",
+          "value": 100
+        },
+        {
+          "path": "total",
+          "op": "eq",
+          "value": 900
+        }
+      ]
+    },
+    {
+      "name": "Empty cart",
+      "method": "POST",
+      "path": "/checkout/preview",
+      "status": 422,
+      "limitMs": 1500,
+      "body": {
+        "productId": 101,
+        "quantity": 0
+      },
+      "checks": [
+        {
+          "path": "error",
+          "op": "type",
+          "value": "string"
+        }
+      ]
+    }
+  ]
+}

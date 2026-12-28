@@ -1,0 +1,197 @@
+{
+  "mode": "demo",
+  "time": "20261228T130743512064Z",
+  "items": [
+    {
+      "name": "discount_0",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert discount(0) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "discount_1",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert discount(1) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "discount_1000",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert discount(1000) == 100",
+      "rerun": ""
+    },
+    {
+      "name": "discount_1001",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert discount(1001) == 100",
+      "rerun": ""
+    },
+    {
+      "name": "discount_5000",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert discount(5000) == 500",
+      "rerun": ""
+    },
+    {
+      "name": "discount_999",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert discount(999) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "discount_limit",
+      "ok": true,
+      "detail": "",
+      "count": 8,
+      "hint": "",
+      "rule": "Generated property",
+      "rerun": ""
+    },
+    {
+      "name": "free_shipping",
+      "ok": true,
+      "detail": "",
+      "count": 8,
+      "hint": "",
+      "rule": "Generated property",
+      "rerun": ""
+    },
+    {
+      "name": "points_0",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert points(0) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "points_1",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert points(1) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "points_100",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert points(100) == 1",
+      "rerun": ""
+    },
+    {
+      "name": "points_101",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert points(101) == 1",
+      "rerun": ""
+    },
+    {
+      "name": "points_5000",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert points(5000) == 50",
+      "rerun": ""
+    },
+    {
+      "name": "points_99",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert points(99) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "points_step",
+      "ok": true,
+      "detail": "",
+      "count": 8,
+      "hint": "",
+      "rule": "Generated property",
+      "rerun": ""
+    },
+    {
+      "name": "shipping_0",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert shipping(0) == 40",
+      "rerun": ""
+    },
+    {
+      "name": "shipping_1",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert shipping(1) == 40",
+      "rerun": ""
+    },
+    {
+      "name": "shipping_499",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert shipping(499) == 40",
+      "rerun": ""
+    },
+    {
+      "name": "shipping_500",
+      "ok": false,
+      "detail": "assertion_failed: 40 != 0",
+      "count": 1,
+      "hint": "Check inclusive comparison at the threshold.",
+      "rule": "assert shipping(500) == 0",
+      "rerun": "blood test devguard.shipping_500 --engine vm"
+    },
+    {
+      "name": "shipping_5000",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert shipping(5000) == 0",
+      "rerun": ""
+    },
+    {
+      "name": "shipping_501",
+      "ok": true,
+      "detail": "",
+      "count": 1,
+      "hint": "",
+      "rule": "assert shipping(501) == 0",
+      "rerun": ""
+    }
+  ],
+  "passed": 20,
+  "failed": 1
+}

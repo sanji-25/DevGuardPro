@@ -1,0 +1,19 @@
+namespace devguard
+
+fn check_number(actual: f64, expected: f64, op: u64) -> bool {
+    if op == 1 { actual <= expected }
+    else if op == 2 { actual >= expected }
+    else { actual == expected }
+}
+
+fn check_text(actual: str, expected: str, partial: bool) -> bool {
+    if partial { actual.contains(expected) } else { actual == expected }
+}
+
+fn check_status(received: u64, expected: u64) -> bool {
+    received == expected
+}
+
+fn within_budget(elapsed_us: u64, limit_ms: u64) -> bool {
+    elapsed_us <= limit_ms * 1000
+}
