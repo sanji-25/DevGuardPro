@@ -105,13 +105,15 @@ function results() {
     ? `${r.sample ? versionPicker(version) : ''}<button class="primary" data-do="rerun">${icon('play')} Run suite</button>`
     : `<button data-do="import">${icon('upload')} Import suite</button><button class="primary" data-do="sample">${icon('grid')}View sample</button>`
   const sample = r.sample ? `<span class="tag">Sample</span>` : ''
-  main.innerHTML = `<div class="title headResult">
+  main.innerHTML = `<section class="runHero" aria-label="Suite overview">
+ <div class="title headResult">
   <div class="heading"><div class="headline"><h1>${esc(nameOf(r))}</h1>${sample}${r.partial ? '<span class="tag">Retry</span>' : ''}</div>
    <div class="meta"><span>${icon('branch')}Run #${runNumber(r)}${r.variant ? ' · ' + esc(r.variant) : ''}</span><span>${icon('server')}${esc(r.engine || 'Blood VM')}</span><span>${icon('watch')}${dateText(r.time)}</span></div>
   </div>
   <div class="actions runOptions">${options}</div>
  </div>
  <section class="summary" aria-label="Run summary">${outcome(r)}${chart(r)}</section>
+ </section>
  <div class="spread sectionHead"><h2>Test results${group ? ` <button class="groupChip" data-do="clear-group">${esc(group)}${icon('x')}</button>` : ''}</h2>
    <div class="actions">
    ${previousRun(r) ? `<button class="small compare" data-do="compare" aria-label="Compare with previous run">${icon('compare')}<span>Compare</span></button>` : ''}

@@ -1,5 +1,17 @@
 const $ = (id) => document.getElementById(id),
   main = $('main')
+// Keep the backdrop separate from the chart and draw it only once.
+function renderBackdrop() {
+  const curves = Array.from({ length: 38 }, (_, i) => {
+    const y = 3 * i
+    return `<path d="M0 184 C300 288 424 ${-28 + y} 625 ${56 + y / 2}
+      S918 ${238 - y * 2} 1200 ${-36 + y * 1.7}"
+      stroke-opacity="${0.56 - i * 0.012}" stroke-width="${i === 0 ? 2 : 1}"/>`
+  })
+  $('contours').innerHTML = curves.join('')
+}
+renderBackdrop()
+
 const esc = (v) =>
   String(v ?? '')
     .replaceAll('&', '&amp;')
