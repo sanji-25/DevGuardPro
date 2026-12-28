@@ -116,7 +116,7 @@ function results() {
  </section>
  <div class="spread sectionHead"><h2>Test results${group ? ` <button class="groupChip" data-do="clear-group">${esc(group)}${icon('x')}</button>` : ''}</h2>
    <div class="actions">
-   ${previousRun(r) ? `<button class="small compare" data-do="compare" aria-label="Compare with previous run">${icon('compare')}<span>Compare</span></button>` : ''}
+   ${baselines(r).length ? `<button class="small compare" data-do="compare" aria-label="Compare runs">${icon('compare')}<span>Compare</span></button>` : ''}
    ${r.failed && source ? `<button class="small" data-do="retry">${icon('repeat')}Retry failed</button>` : ''}
    </div>
  </div>
@@ -249,46 +249,105 @@ function drawDetails() {
     : ''
 }
 
-function previousRun(r) {
-  if (r.partial) return
-  return historyData
-    .slice(historyData.indexOf(r) + 1)
-    .find(
-      (p) =>
-        !p.partial &&
-        projectOf(r) === projectOf(p) &&
-        suiteOf(r) === suiteOf(p) &&
-        !!p.sample === !!r.sample &&
-        (r.sample || p.target === r.target) &&
-        p.items.length === r.items.length &&
-        r.items.every(
-          (t, i) =>
-            t.name === p.items[i].name && t.method === p.items[i].method && t.path === p.items[i].path,
-        ),
-    )
+function sameTarget(a, b) {
+  if (a.mode !== 'api' || b.mode !== 'api') return a.mode !== 'api' && b.mode !== 'api'
+  if (a.sample || b.sample) return !!a.sample && !!b.sample
+  if (a.targetId && b.targetId) return a.targetId === b.targetId
+  // On non-secure origins Web Crypto may be unavailable. Only compare known URLs.
+  const base = snapshots.get(a)?.baseUrl
+  return !!base && base === snapshots.get(b)?.baseUrl
 }
+
+function baselines(run) {
+  if (run.partial) return []
+  const tests = new Map(run.items.map(t => [t.name, t]))
+  return historyData.filter(p =>
+    p._number < run._number && !p.partial &&
+    projectOf(run) === projectOf(p) && suiteOf(run) === suiteOf(p) &&
+    sameTarget(run, p) && p.items.length === tests.size &&
+    p.items.every(t => {
+      const match = tests.get(t.name)
+      return match && match.method === t.method && match.path === t.path
+    })
+  )
+}
+
+function diffTests(before, after) {
+  const baseline = new Map(before.items.map(t => [t.name, t]))
+  return after.items.map((t, i) => {
+    const old = baseline.get(t.name)
+    const group = t.ok
+      ? (old.ok ? 'still_passing' : 'fixed')
+      : (old.ok ? 'regressions' : 'still_failing')
+    return { t, old, group, i }
+  })
+}
+
 function compareRuns() {
-  const before = previousRun(current)
-  if (!before) return
-  const rows = current.items
-    .map((t, i) => ({ t, old: before.items[i], i }))
-    .sort((a, b) => Number(b.t.ok !== b.old.ok) - Number(a.t.ok !== a.old.ok))
-  const regressions = rows.filter((row) => !row.t.ok && row.old.ok).length
-  const fixed = rows.filter((row) => row.t.ok && !row.old.ok).length
-  const summary =
-    [
-      regressions ? regressions + ' new failure' + (regressions === 1 ? '' : 's') : '',
-      fixed ? fixed + ' test' + (fixed === 1 ? ' now passes' : 's now pass') : '',
-    ]
-      .filter(Boolean)
-      .join(' · ') || 'No pass or fail results changed'
-  const brief = (r) =>
-    `<div><span>Run #${runNumber(r)}${r.variant ? ' · ' + esc(r.variant) : ''}</span><strong>${r.passed} / ${r.items.length} <small>passed</small></strong></div>`
-  $('compare').innerHTML =
-    `<div class="sheetTitle spread"><h2>Compare runs</h2>${glyph('close', 'x', 'Close comparison')}</div>
- <div class="pair">${brief(before)}${icon('arrow')}${brief(current)}</div>
- <div class="delta">${summary}</div>
- <div class="checkgrid cap"><span>Test</span><span>Previous</span><span>Current</span></div>
- ${rows.map(({ t, old, i }) => `<button data-do="compare-test" data-id="${i}" class="checkgrid diffRow"><span>${esc(shortName(t))}</span><span>${status(old.ok)}</span><span>${status(t.ok)}</span></button>`).join('')}`
-  $('compare').showModal()
+  const choices = baselines(current)
+  if (!choices.length) return
+  const modal = $('compare')
+  const labels = {
+    regressions: 'New failures',
+    fixed: 'Fixed',
+    still_failing: 'Still failing',
+    still_passing: 'Still passing',
+  }
+  const describe = r => '#' + runNumber(r) + (r.variant ? ' · ' + r.variant : '')
+  const runLabel = r => {
+    const stamp = dateText(r.time)
+    return describe(r) + ' · ' + (small.matches ? stamp.split(',')[0] : stamp)
+  }
+  modal.innerHTML = `
+    <div class="sheetTitle spread"><h2>Compare runs</h2>${glyph('close', 'x', 'Close comparison')}</div>
+    <div class="diffControls">
+      <label>Baseline run<select id="baselineRun">${choices.map((r, i) =>
+        option(String(i), runLabel(r), '0')).join('')}</select></label>
+      <label>Show<select id="diffFilter">
+        <option value="all">All tests</option><option value="changed">Changes only</option>
+        ${Object.entries(labels).map(([key, label]) => option(key, label)).join('')}
+      </select></label>
+    </div>
+    <div id="diffSummary" aria-live="polite"></div>
+    <div class="checkgrid cap"><span>Test</span><span>Baseline</span><span>Current</span></div>
+    <div id="diffRows"></div>
+    <div class="diffFooter spread"><span id="diffCount" role="status"></span>
+      <button id="exportDiff" class="small">${icon('download')}Export comparison</button>
+    </div>`
+
+  function refresh() {
+    const before = choices[Number($('baselineRun').value)]
+    const filter = $('diffFilter').value
+    const rows = diffTests(before, current)
+    const groups = Object.fromEntries(Object.keys(labels).map(key =>
+      [key, rows.filter(row => row.group === key)]))
+    const ordered = Object.values(groups).flat()
+    const shown = ordered.filter(row => filter === 'all' ||
+      (filter === 'changed' ? row.old.ok !== row.t.ok : row.group === filter))
+    const score = r => `<div><span>Run ${esc(describe(r))}</span>
+      <strong>${r.passed} / ${r.items.length} <small>passed</small></strong></div>`
+    $('diffSummary').innerHTML = `
+      <div class="pair">${score(before)}${icon('arrow')}${score(current)}</div>
+      <div class="diffStats">${Object.entries(groups).map(([key, items]) =>
+        `<div class="${key}"><b>${items.length}</b>${labels[key]}</div>`).join('')}</div>`
+    const empty = filter === 'changed' ? 'No pass or fail results changed.' : 'No tests match this filter.'
+    $('diffRows').innerHTML = shown.map(({ t, old, i, group }) =>
+      `<button data-do="compare-test" data-id="${i}" class="checkgrid diffRow ${group}">
+        <span>${esc(shortName(t))}</span><span>${status(old.ok)}</span><span>${status(t.ok)}</span>
+      </button>`).join('') || `<p class="empty">${empty}</p>`
+    $('diffCount').textContent = shown.length + ' of ' + rows.length + ' tests'
+    $('exportDiff').onclick = () => {
+      const summary = Object.fromEntries(Object.entries(groups).map(([key, items]) =>
+        [key, items.map(row => row.t.name)]))
+      save('devguard-comparison.json', {
+        project: projectOf(current), suite: suiteOf(current),
+        baseline: before.time, candidate: current.time, ...summary,
+      })
+    }
+  }
+  $('baselineRun').onchange = refresh
+  $('diffFilter').onchange = refresh
+  refresh()
+  modal.showModal()
+  modal.scrollTop = 0
 }

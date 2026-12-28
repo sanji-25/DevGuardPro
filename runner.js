@@ -266,6 +266,12 @@ let running = false,
   stopping = false,
   active = null
 const snapshots = new Map()
+async function targetId(base) {
+  if (!globalThis.crypto?.subtle) return undefined
+  const bytes = new TextEncoder().encode(base.replace(/\/+$/, ''))
+  const hash = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('')
+}
 async function runSuite(suite, isSample, version, subset) {
   if (running) return
   validate(suite)
@@ -315,6 +321,7 @@ async function runSuite(suite, isSample, version, subset) {
       failed: items.length - passed,
       items,
     }
+    if (!isSample) rec.targetId = await targetId(base)
     rec._number = ++runCount
     historyData.unshift(rec)
     snapshots.set(rec, structuredClone(suite))

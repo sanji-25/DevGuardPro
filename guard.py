@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import api
+import comparison
 import storefront
 
 ROOT = Path(__file__).resolve().parent
@@ -77,9 +78,11 @@ def execute(source, extra=()):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "mode", choices=["test", "demo", "verify", "report", "replay", "api", "serve"]
+        "mode", choices=["test", "demo", "verify", "report", "replay", "api", "serve", "compare"]
     )
     parser.add_argument("target", nargs="?")
+    parser.add_argument("candidate", nargs="?", help="For compare, supply baseline.json then candidate.json")
+    parser.add_argument("--json", action="store_true", help="Print comparison groups as JSON")
     parser.add_argument("--base-url")
     parser.add_argument("--allow-post", action="store_true")
     parser.add_argument("--broken", action="store_true")
@@ -90,6 +93,15 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
+    if args.mode == "compare":
+        if not args.target or not args.candidate:
+            parser.error("Use compare BASELINE.json CANDIDATE.json [--json].")
+        try:
+            return comparison.compare_files(args.target, args.candidate, args.json)
+        except (ValueError, OSError, RecursionError) as exc:
+            parser.error(str(exc))
+    if args.candidate or args.json:
+        parser.error("A second file and --json are only valid for compare.")
     if args.mode == "serve":
         return storefront.serve(args.port, args.open)
     if args.mode == "api":

@@ -2840,16 +2840,14 @@ button.remove:hover,
   }
 }
 #compare {
-  max-width: min(95vw, 540px);
-  padding-bottom: 10px;
+  max-width: min(95vw, 640px);
 }
-.pair,
-.delta {
+.pair {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 22px;
-  padding: 20px 16px 8px;
+  padding: 16px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -2867,8 +2865,61 @@ button.remove:hover,
   color: var(--muted);
   letter-spacing: 0;
 }
-.delta {
-  padding: 6px 15px 20px;
+.diffControls, .diffStats {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--space-2);
+  padding: 16px 16px 0;
+}
+.diffControls label {
+  font-size: var(--caption);
+  color: var(--soft);
+  min-width: 0;
+}
+.diffControls select {
+  margin-top: var(--unit);
+}
+.diffStats {
+  padding: 0 16px 16px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--unit);
+}
+.diffStats > div {
+  border-radius: 12px;
+  background: var(--layer);
+  color: var(--soft);
+  padding: 12px 4px;
+  font-size: var(--caption);
+  text-align: center;
+}
+.diffStats b {
+  display: block;
+  font-size: var(--section);
+  color: var(--text);
+}
+.diffStats .regressions { background: var(--rose); }
+.regressions b { color: var(--red); }
+.diffStats .fixed { background: var(--mint); }
+.fixed b { color: var(--green); }
+.diffRow.regressions { box-shadow: inset 3px 0 var(--red); }
+.diffRow.fixed { box-shadow: inset 3px 0 var(--green); }
+.diffFooter {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--caption);
+}
+@media (max-width: 480px) {
+  .diffStats { grid-template-columns: 1fr 1fr; }
+  .diffStats > div { display: flex; align-items: center; gap: 8px; padding: 8px; }
+  .diffControls { grid-template-columns: 1fr; gap: 8px; }
+  .diffControls label { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; }
+  .diffControls select { margin-top: 0; }
+  .diffFooter { padding-inline: 12px; gap: 4px; }
+  .diffFooter button { padding-inline: 8px; }
 }
 #compare .checkgrid {
   display: grid;

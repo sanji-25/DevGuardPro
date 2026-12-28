@@ -121,7 +121,7 @@ def request(base, t, token=None):
         raise ValueError("A bearer token requires HTTPS outside localhost.")
     conn_type = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
     conn = conn_type(url.hostname, url.port, timeout=30)
-    headers = {"Accept": "application/json, text/plain, */*", "User-Agent": "DevGuardPro/0.2"}
+    headers = {"Accept": "application/json, text/plain, */*", "User-Agent": "DevGuardPro/0.3"}
     if token:
         headers["Authorization"] = "Bearer " + token
     payload = None
@@ -421,6 +421,9 @@ def run_api(args, execute, history):
         passed=passed,
         failed=len(items) - passed,
     )
+    if not sample:
+        # Distinguish API base paths on one host without publishing the raw URL.
+        record["targetId"] = hashlib.sha256(suite["baseUrl"].rstrip("/").encode()).hexdigest()
     if isinstance(suite.get("project"), str) and suite["project"].strip():
         record["project"] = suite["project"].strip()
     if args.junit:
