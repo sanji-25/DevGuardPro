@@ -42,7 +42,7 @@ def report():
     if not history:
         sys.exit("Run python3 guard.py test first.")
     page = (ROOT / "template.html").read_text(encoding="utf-8")
-    for name in ("fonts.css", "style.css", "app.js", "runner.js", "editor.js", "results.js"):
+    for name in ("fonts.css", "style.css", "hero.js", "app.js", "runner.js", "editor.js", "results.js"):
         page = page.replace("/*" + name + "*/", (ROOT / name).read_text(encoding="utf-8"))
     page = page.replace(
         "/*SHOP*/", json.dumps(read(ROOT / "storefront.json")).replace("<", r"\u003c")

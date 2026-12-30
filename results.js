@@ -1,3 +1,12 @@
+function suiteTitle(name) {
+  // Keep complex scripts joined and long user-provided names free to wrap.
+  if (!/^[a-zA-Z0-9 ._-]{1,32}$/.test(name)) return esc(name)
+  let index = 0
+  return name.split(' ').map(word => '<span style="display:inline-block;max-width:100%">' +
+    Array.from(word, letter => `<span class="glyph" style="--i:${index++}">${esc(letter)}</span>`).join('') +
+    '</span>').join(' ')
+}
+
 function passRing(r) {
   const total = r.items.length,
     rate = +((100 * r.passed) / total).toFixed(1)
@@ -107,7 +116,7 @@ function results() {
   const sample = r.sample ? `<span class="tag">Sample</span>` : ''
   main.innerHTML = `<section class="runHero" aria-label="Suite overview">
  <div class="title headResult">
-  <div class="heading"><div class="headline"><h1>${esc(nameOf(r))}</h1>${sample}${r.partial ? '<span class="tag">Retry</span>' : ''}</div>
+  <div class="heading"><div class="headline"><h1 aria-label="${esc(nameOf(r))}">${suiteTitle(nameOf(r))}</h1>${sample}${r.partial ? '<span class="tag">Retry</span>' : ''}</div>
    <div class="meta"><span>${icon('branch')}Run #${runNumber(r)}${r.variant ? ' · ' + esc(r.variant) : ''}</span><span>${icon('server')}${esc(r.engine || 'Blood VM')}</span><span>${icon('watch')}${dateText(r.time)}</span></div>
   </div>
   <div class="actions runOptions">${options}</div>
@@ -134,6 +143,7 @@ function results() {
  <div class="tablefoot"><span>${icon('server')}${esc(r.target || 'Blood VM')}${r.sample ? ' · ' + (hosted ? 'Replays use local HTTP' : 'Replays use the offline sample without network timing') : ''}</span>
  ${api && source ? `<button class="ghost text" data-do="edit-source">${icon('edit')}Edit suite</button>` : ''}
  </div>`
+  mountHero(main.querySelector('.headResult'))
   drawRows()
 }
 function visibleRows() {

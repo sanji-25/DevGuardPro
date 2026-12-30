@@ -1,17 +1,6 @@
 const $ = (id) => document.getElementById(id),
   main = $('main')
-// Keep the backdrop separate from the chart and draw it only once.
-function renderBackdrop() {
-  const curves = Array.from({ length: 38 }, (_, i) => {
-    const y = 3 * i
-    return `<path d="M0 184 C300 288 424 ${-28 + y} 625 ${56 + y / 2}
-      S918 ${238 - y * 2} 1200 ${-36 + y * 1.7}"
-      stroke-opacity="${0.56 - i * 0.012}" stroke-width="${i === 0 ? 2 : 1}"/>`
-  })
-  $('contours').innerHTML = curves.join('')
-}
-renderBackdrop()
-
+const mountHero = createHero()
 const esc = (v) =>
   String(v ?? '')
     .replaceAll('&', '&amp;')
@@ -121,10 +110,10 @@ Object.assign(icons, {
     'M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M8 3v4m8-4v4M4 10h16',
 })
 const mark = `<svg class="mark" width="34" height="38" viewBox="0 0 36 40" aria-hidden="true">
-<path d="M17.9 1 34 6.7v11.7c0 9.2-6.5 15.4-16.1 20.6C8.4 33.8 2 27.6 2 18.4V6.7z" fill="#7050ec"/>
-<path d="M18 1 34 6.7l-6 4-10-3.4L8 11V19L2 23V6.7z" fill="#c1b2ff"/>
-<path d="m2 23 6-4q.6 7.8 10 12.9V39Q5.4 32.4 2 23Z" fill="#9976ff"/>
-<path d="m11 18 5.5 5.5L34 6.7v8.9L16.5 31 7 21.7z" fill="#faf9ff"/>
+<path d="M17.9 1 34 6.7v11.7c0 9.2-6.5 15.4-16.1 20.6C8.4 33.8 2 27.6 2 18.4V6.7z" fill="#ef9217"/>
+<path d="M18 1 34 6.7l-6 4-10-3.4L8 11V19L2 23V6.7z" fill="#ffe1a0"/>
+<path d="m2 23 6-4q.6 7.8 10 12.9V39Q5.4 32.4 2 23Z" fill="#ffbe52"/>
+<path d="m11 18 5.5 5.5L34 6.7v8.9L16.5 31 7 21.7z" fill="#241809"/>
 </svg>`
 const glyph = (action, key, label, extra = '') =>
   `<button class="ghost square" data-do="${action}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}>${icon(key)}</button>`
@@ -386,7 +375,7 @@ async function switchSuite(project, id) {
 function toggleTheme() {
   const target = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
   document.documentElement.dataset.theme = target
-  document.querySelector('meta[name=theme-color]').content = target === 'dark' ? '#10121c' : '#f6f6fb'
+  document.querySelector('meta[name=theme-color]').content = target === 'dark' ? '#101010' : '#faf9f7'
   try {
     localStorage.setItem(storageKey, target)
   } catch {}
